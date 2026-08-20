@@ -1,0 +1,30 @@
+{
+  "name": "premium-cafe-fullstack",
+  "version": "1.0.0",
+  "description": "Premium modern cafe and roastery full-stack web application",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "dev:backend": "npm run dev --prefix backend",
+    "build": "npm run build --prefix frontend",
+    "install:all": "npm install && npm install --prefix frontend && npm install --prefix backend",
+    "start": "npm start --prefix backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "keywords": [
+    "cafe",
+    "restaurant",
+    "fullstack",
+    "react",
+    "express",
+    "vite",
+    "tailwind",
+    "typescript",
+    "mongodb"
+  ],
+  "author": "L'Aura Cafe & Roastery",
+  "license": "MIT"
+}

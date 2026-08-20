@@ -1,0 +1,259 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth !important;
+    scroll-padding-top: 100px;
+  }
+
+  :root {
+    --bg-primary: #0B0908;
+    --bg-surface: #14100E;
+    --bg-elevated: #1D1714;
+    --accent-copper: #E28743;
+    --accent-amber: #F59E0B;
+    --accent-glow: rgba(226, 135, 67, 0.22);
+  }
+
+  body {
+    background-color: #0B0908;
+    color: #F4EBDD;
+    overflow-x: hidden;
+    scroll-behavior: smooth !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Form inputs & select dark mode enforcement */
+  input, select, textarea, option {
+    color-scheme: dark !important;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.8) sepia(100%) saturate(300%) hue-rotate(345deg);
+    cursor: pointer;
+  }
+
+  /* Custom Smooth Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0B0908;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #241B16;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #34261F;
+  }
+}
+
+@layer utilities {
+  .glass-panel {
+    background: rgba(20, 16, 14, 0.72);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .glass-card {
+    background: rgba(26, 21, 18, 0.65);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.6);
+  }
+
+  .glass-card-hover {
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .glass-card-hover:hover {
+    background: rgba(30, 24, 20, 0.85);
+    border-color: rgba(226, 135, 67, 0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.8), 0 0 25px -4px rgba(226, 135, 67, 0.25);
+  }
+
+  .glass-pill {
+    background: rgba(26, 21, 18, 0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .copper-gradient-text {
+    background: linear-gradient(135deg, #F4EBDD 0%, #E28743 50%, #F59E0B 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Infinite Auto-Scroll Marquee Animation (Continuous Non-Stop) */
+  @keyframes marquee {
+    0% {
+      transform: translateX(0%);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  .animate-marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee 38s linear infinite !important;
+    will-change: transform;
+    pointer-events: auto;
+  }
+
+  /* Gradient Side Masks for Smooth Edge Fade */
+  .marquee-mask {
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  }
+
+  /* ======================================================== */
+  /* CINEMATIC RISING COFFEE & STEAM ANIMATION KEYFRAMES */
+  /* ======================================================== */
+  
+  /* 1. Rising & Breathing Coffee Liquid Movement */
+  @keyframes coffeeRise {
+    0% {
+      transform: scale(1) translateY(0px);
+      filter: brightness(0.28) contrast(1.05);
+    }
+    50% {
+      transform: scale(1.08) translateY(-14px);
+      filter: brightness(0.36) contrast(1.15);
+    }
+    100% {
+      transform: scale(1) translateY(0px);
+      filter: brightness(0.28) contrast(1.05);
+    }
+  }
+
+  .animate-coffee-rise {
+    animation: coffeeRise 12s ease-in-out infinite;
+    will-change: transform, filter;
+  }
+
+  /* 2. Swirling Crema & Decoction Rings */
+  @keyframes cremaSwirl {
+    0% {
+      transform: rotate(0deg) scale(1);
+    }
+    50% {
+      transform: rotate(180deg) scale(1.1);
+    }
+    100% {
+      transform: rotate(360deg) scale(1);
+    }
+  }
+
+  .animate-crema-swirl {
+    animation: cremaSwirl 30s linear infinite;
+    will-change: transform;
+  }
+
+  /* 3. Rising Hot Steam Wisps */
+  @keyframes steamRise1 {
+    0% {
+      transform: translateY(60px) translateX(0px) scale(0.85);
+      opacity: 0;
+    }
+    30% {
+      opacity: 0.45;
+      transform: translateY(0px) translateX(-15px) scale(1.1);
+    }
+    70% {
+      opacity: 0.35;
+      transform: translateY(-80px) translateX(20px) scale(1.4);
+    }
+    100% {
+      transform: translateY(-160px) translateX(-10px) scale(1.7);
+      opacity: 0;
+    }
+  }
+
+  @keyframes steamRise2 {
+    0% {
+      transform: translateY(80px) translateX(0px) scale(0.9);
+      opacity: 0;
+    }
+    35% {
+      opacity: 0.5;
+      transform: translateY(10px) translateX(25px) scale(1.2);
+    }
+    75% {
+      opacity: 0.25;
+      transform: translateY(-90px) translateX(-20px) scale(1.5);
+    }
+    100% {
+      transform: translateY(-180px) translateX(15px) scale(1.8);
+      opacity: 0;
+    }
+  }
+
+  .animate-steam-1 {
+    animation: steamRise1 7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform, opacity;
+  }
+
+  .animate-steam-2 {
+    animation: steamRise2 9s cubic-bezier(0.4, 0, 0.2, 1) infinite 2.5s;
+    will-change: transform, opacity;
+  }
+
+  .animate-steam-3 {
+    animation: steamRise1 8s cubic-bezier(0.4, 0, 0.2, 1) infinite 4.5s;
+    will-change: transform, opacity;
+  }
+
+  /* 4. Rising Golden Liquid Ripple Pulse */
+  @keyframes liquidRipple {
+    0% {
+      transform: scale(0.6);
+      opacity: 0.8;
+    }
+    50% {
+      opacity: 0.4;
+    }
+    100% {
+      transform: scale(2.2);
+      opacity: 0;
+    }
+  }
+
+  .animate-liquid-ripple {
+    animation: liquidRipple 5s ease-out infinite;
+    will-change: transform, opacity;
+  }
+
+  .animate-liquid-ripple-delayed {
+    animation: liquidRipple 5s ease-out infinite 2.5s;
+    will-change: transform, opacity;
+  }
+
+  /* 5. Floating Coffee Aroma Sparkles */
+  @keyframes floatAroma {
+    0% {
+      transform: translateY(100px) scale(0);
+      opacity: 0;
+    }
+    50% {
+      opacity: 0.7;
+      transform: translateY(0px) scale(1);
+    }
+    100% {
+      transform: translateY(-120px) scale(0.5);
+      opacity: 0;
+    }
+  }
+
+  .animate-aroma-particle {
+    animation: floatAroma 6s ease-in-out infinite;
+  }
+}
