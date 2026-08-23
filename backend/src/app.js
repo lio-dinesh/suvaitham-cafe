@@ -28,8 +28,8 @@ if (config.nodeEnv === 'development') {
   app.use(morgan('dev'));
 }
 
-// Root Info Route
-app.get('/', (req, res) => {
+// API Root Info Route
+app.get('/api', (req, res) => {
   res.json({
     message: 'Welcome to Suvaitham Café & Bakery API',
     version: '1.0.0',

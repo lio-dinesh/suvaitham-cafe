@@ -1,8 +1,9 @@
 {
-  "name": "premium-cafe-fullstack",
+  "name": "suvaitham-cafe-fullstack",
   "version": "1.0.0",
-  "description": "Premium modern cafe and roastery full-stack web application",
+  "description": "Suvaitham Café & Bakery full-stack web application",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
     "dev:frontend": "npm run dev --prefix frontend",
@@ -11,20 +12,28 @@
     "install:all": "npm install && npm install --prefix frontend && npm install --prefix backend",
     "start": "npm start --prefix backend"
   },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.8.4",
+    "morgan": "^1.10.0"
+  },
   "devDependencies": {
     "concurrently": "^9.1.2"
   },
   "keywords": [
     "cafe",
-    "restaurant",
-    "fullstack",
+    "bakery",
+    "suvaitham",
+    "tamilnadu",
+    "south-indian",
     "react",
     "express",
     "vite",
     "tailwind",
-    "typescript",
-    "mongodb"
+    "typescript"
   ],
-  "author": "L'Aura Cafe & Roastery",
+  "author": "Suvaitham Café & Bakery",
   "license": "MIT"
 }
