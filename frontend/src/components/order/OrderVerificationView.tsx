@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Order } from '../../types';
+import React, { useEffect, useState, useCallback } from 'react';
+import { Order, OrderStatus } from '../../types';
 import { orderService } from '../../services/orderService';
 import { formatCurrency } from '../../utils/formatters';
 import { siteConfig } from '../../data/siteConfig';
@@ -14,6 +14,7 @@ import {
   Sparkles,
   ChefHat,
   PackageCheck,
+  Radio,
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
@@ -29,53 +30,86 @@ export const OrderVerificationView: React.FC<OrderVerificationViewProps> = ({
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [lastSynced, setLastSynced] = useState<Date>(new Date());
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
-  useEffect(() => {
-    async function loadOrder() {
-      try {
-        setLoading(true);
-        setError(null);
-        const res = await orderService.getOrder(orderId);
-        if (res.success && res.data) {
-          setOrder(res.data);
-        } else {
-          setError(res.error || `Order "${orderId}" could not be verified on the server.`);
-        }
-      } catch (err: any) {
-        setError(err.message || 'Failed to verify order details.');
-      } finally {
-        setLoading(false);
+  const loadOrderData = useCallback(async (silent = false) => {
+    try {
+      if (!silent) setLoading(true);
+      setError(null);
+      const res = await orderService.getOrder(orderId);
+      if (res.success && res.data) {
+        setOrder(res.data);
+        setLastSynced(new Date());
+      } else if (!silent) {
+        setError(res.error || `Order "${orderId}" could not be verified on the server.`);
       }
-    }
-
-    if (orderId) {
-      loadOrder();
+    } catch (err: any) {
+      if (!silent) {
+        setError(err.message || 'Failed to verify order details.');
+      }
+    } finally {
+      if (!silent) setLoading(false);
     }
   }, [orderId]);
+
+  // Initial load
+  useEffect(() => {
+    if (orderId) {
+      loadOrderData(false);
+    }
+  }, [orderId, loadOrderData]);
+
+  // Real-time live status polling every 4 seconds
+  useEffect(() => {
+    if (!orderId) return;
+
+    const interval = setInterval(() => {
+      loadOrderData(true);
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [orderId, loadOrderData]);
+
+  // Handle manual/demo status update
+  const handleStatusChange = async (newStatus: OrderStatus) => {
+    if (!order) return;
+    try {
+      setIsUpdatingStatus(true);
+      const res = await orderService.updateOrderStatus(order.orderId, newStatus);
+      if (res.success && res.data) {
+        setOrder(res.data);
+      }
+    } catch (err) {
+      console.warn('Status update note:', err);
+    } finally {
+      setIsUpdatingStatus(false);
+    }
+  };
 
   const getStatusBadge = (status: Order['status']) => {
     switch (status) {
       case 'CONFIRMED':
         return {
-          label: 'CONFIRMED',
+          label: 'ORDER CONFIRMED',
           icon: CheckCircle2,
           color: 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30',
         };
       case 'PREPARING':
         return {
-          label: 'IN THE KITCHEN',
+          label: 'IN THE KITCHEN PREPARING',
           icon: ChefHat,
-          color: 'text-amber-400 bg-amber-500/15 border-amber-500/30 animate-pulse',
+          color: 'text-amber-400 bg-amber-500/20 border-amber-400/40 animate-pulse',
         };
       case 'READY':
         return {
           label: 'READY FOR SERVING / PICKUP',
           icon: PackageCheck,
-          color: 'text-cyan-400 bg-cyan-500/15 border-cyan-500/30 font-bold',
+          color: 'text-cyan-300 bg-cyan-500/20 border-cyan-400/40 font-bold shadow-lg shadow-cyan-950/40 animate-bounce',
         };
       case 'COMPLETED':
         return {
-          label: 'COMPLETED',
+          label: 'COMPLETED & SERVED',
           icon: CheckCircle2,
           color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
         };
@@ -100,21 +134,29 @@ export const OrderVerificationView: React.FC<OrderVerificationViewProps> = ({
       {/* Background Ambience */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-copper-500/10 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="w-full max-w-lg mx-auto z-10 space-y-6">
-        {/* Back Button */}
-        <button
-          onClick={onBackToHome}
-          className="inline-flex items-center gap-2 text-xs font-medium text-cafe-400 hover:text-white transition-colors p-2 rounded-xl hover:bg-white/5"
-        >
-          <ArrowLeft className="w-4 h-4 text-copper-400" />
-          Back to Suvaitham Café Menu
-        </button>
+      <div className="w-full max-w-lg mx-auto z-10 space-y-5">
+        {/* Back Button & Realtime Status Indicator */}
+        <div className="flex items-center justify-between">
+          <button
+            onClick={onBackToHome}
+            className="inline-flex items-center gap-2 text-xs font-medium text-cafe-400 hover:text-white transition-colors p-2 rounded-xl hover:bg-white/5"
+          >
+            <ArrowLeft className="w-4 h-4 text-copper-400" />
+            Back to Menu
+          </button>
+
+          {/* Real-time sync indicator */}
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[10px] font-mono text-emerald-300">
+            <Radio className="w-3 h-3 text-emerald-400 animate-pulse" />
+            <span>LIVE SYNC</span>
+          </div>
+        </div>
 
         {loading ? (
           <div className="glass-card p-12 rounded-3xl border border-white/10 text-center space-y-4">
             <Loader2 className="w-10 h-10 text-copper-400 animate-spin mx-auto" />
             <h3 className="font-serif text-lg text-white">Verifying Order #{orderId}...</h3>
-            <p className="text-xs text-cafe-400">Communicating with Suvaitham kitchen system</p>
+            <p className="text-xs text-cafe-400">Connecting to Suvaitham live kitchen server</p>
           </div>
         ) : error || !order ? (
           <div className="glass-card p-8 rounded-3xl border border-red-500/30 text-center space-y-4">
@@ -145,13 +187,13 @@ export const OrderVerificationView: React.FC<OrderVerificationViewProps> = ({
             </div>
 
             {/* Verification Status Pill */}
-            <div className="text-center space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider border shadow-md">
+            <div className="text-center space-y-2">
+              <div>
                 {(() => {
                   const badge = getStatusBadge(order.status);
                   const Icon = badge.icon;
                   return (
-                    <span className={cn('inline-flex items-center gap-1.5 px-3 py-1 rounded-full border', badge.color)}>
+                    <span className={cn('inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider border shadow-md', badge.color)}>
                       <Icon className="w-4 h-4 shrink-0" />
                       {badge.label}
                     </span>
@@ -160,7 +202,7 @@ export const OrderVerificationView: React.FC<OrderVerificationViewProps> = ({
               </div>
 
               <p className="text-xs text-cafe-400 font-mono">
-                Order Verified ✓
+                Order Verified ✓ • Realtime Status Active
               </p>
             </div>
 
@@ -249,6 +291,37 @@ export const OrderVerificationView: React.FC<OrderVerificationViewProps> = ({
                 <p className="italic font-light">"{order.specialInstructions}"</p>
               </div>
             )}
+
+            {/* Live Kitchen Status Simulator / Staff Controls (Demo & Kitchen Toggle) */}
+            <div className="p-3.5 rounded-2xl bg-espresso-950/90 border border-white/10 space-y-2">
+              <div className="flex items-center justify-between text-[11px] text-cafe-400">
+                <span className="font-semibold uppercase tracking-wider text-copper-400 flex items-center gap-1.5">
+                  <ChefHat className="w-3.5 h-3.5 text-copper-400" />
+                  Live Kitchen Status Simulation
+                </span>
+                <span className="font-mono text-[10px] text-cafe-500">
+                  Synced: {lastSynced.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-4 gap-1.5">
+                {(['PENDING', 'PREPARING', 'READY', 'COMPLETED'] as OrderStatus[]).map(st => (
+                  <button
+                    key={st}
+                    disabled={isUpdatingStatus}
+                    onClick={() => handleStatusChange(st)}
+                    className={cn(
+                      'py-1.5 px-2 rounded-lg text-[10px] font-mono transition-all uppercase',
+                      order.status === st
+                        ? 'bg-copper-500 text-espresso-950 font-bold shadow-md shadow-copper-500/25 ring-1 ring-amber-300/40'
+                        : 'bg-white/5 hover:bg-white/10 text-cafe-300 hover:text-white border border-white/5'
+                    )}
+                  >
+                    {st === 'PREPARING' ? 'Kitchen' : st === 'READY' ? 'Ready' : st.toLowerCase()}
+                  </button>
+                ))}
+              </div>
+            </div>
 
             {/* Action Buttons */}
             <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">

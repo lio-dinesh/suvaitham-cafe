@@ -5,17 +5,18 @@ import { galleryData } from '../data/galleryData';
 import { testimonialsData } from '../data/testimonialsData';
 import { siteConfig } from '../data/siteConfig';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { getApiBaseUrl } from './orderService';
 
 /**
  * Helper to safely fetch with a strict timeout and fallback
  */
 async function fetchWithFallback<T>(endpoint: string, fallbackData: T): Promise<ApiResponse<T>> {
+  const apiBase = getApiBaseUrl();
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 2000); // 2-second timeout
 
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const response = await fetch(`${apiBase}${endpoint}`, {
       signal: controller.signal,
       headers: {
         'Accept': 'application/json',
@@ -101,10 +102,11 @@ export const apiService = {
    */
   async submitContactForm(payload: ContactFormPayload): Promise<ApiResponse<{ id?: string; message: string }>> {
     try {
+      const apiBase = getApiBaseUrl();
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 3500);
 
-      const response = await fetch(`${API_BASE_URL}/contact`, {
+      const response = await fetch(`${apiBase}/contact`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

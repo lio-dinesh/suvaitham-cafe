@@ -35,37 +35,46 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking, onOpenOrder }) =>
   ];
 
   useEffect(() => {
+    let ticking = false;
+
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 30);
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          setIsScrolled(window.scrollY > 20);
 
-      if (window.scrollY < 150) {
-        setActiveSection('hero');
-        return;
-      }
-
-      const sections = ['about', 'featured', 'menu', 'services', 'gallery', 'testimonials', 'contact'];
-      const scrollPosition = window.scrollY + 250;
-
-      for (const section of sections) {
-        const el = document.getElementById(section);
-        if (el) {
-          const top = el.offsetTop;
-          const height = el.offsetHeight;
-          if (scrollPosition >= top && scrollPosition < top + height) {
-            if (section === 'featured') {
-              setActiveSection('menu');
-            } else if (section === 'testimonials') {
-              setActiveSection('contact');
-            } else {
-              setActiveSection(section);
-            }
-            break;
+          if (window.scrollY < 120) {
+            setActiveSection('hero');
+            ticking = false;
+            return;
           }
-        }
+
+          const sections = ['about', 'featured', 'menu', 'services', 'gallery', 'testimonials', 'contact'];
+          const scrollPosition = window.scrollY + 160;
+
+          for (const section of sections) {
+            const el = document.getElementById(section);
+            if (el) {
+              const top = el.offsetTop;
+              const height = el.offsetHeight;
+              if (scrollPosition >= top && scrollPosition < top + height) {
+                if (section === 'featured') {
+                  setActiveSection('menu');
+                } else if (section === 'testimonials') {
+                  setActiveSection('contact');
+                } else {
+                  setActiveSection(section);
+                }
+                break;
+              }
+            }
+          }
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -103,19 +112,19 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking, onOpenOrder }) =>
 
   return (
     <>
-      {/* Floating Pill Glass Navbar Header */}
-      <header className="fixed top-0 left-0 right-0 z-40 px-3 sm:px-6 pt-3 sm:pt-4 transition-all duration-500">
+      {/* Floating Pill Glass Navbar Header (Increased size by 5%) */}
+      <header className="fixed top-0 left-0 right-0 z-40 px-3.5 sm:px-6 pt-3 sm:pt-4 transition-all duration-300">
         <nav
           className={cn(
-            'max-w-7xl mx-auto rounded-full transition-all duration-500 px-3 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between border select-none',
+            'max-w-7xl mx-auto rounded-full transition-all duration-300 px-4 sm:px-6 lg:px-7 py-2.5 sm:py-3 flex items-center justify-between border select-none',
             isScrolled
-              ? 'bg-espresso-950/92 backdrop-blur-2xl border-white/15 shadow-2xl shadow-black/80'
-              : 'bg-espresso-900/75 backdrop-blur-xl border-white/10 shadow-lg shadow-black/40'
+              ? 'bg-espresso-950/94 backdrop-blur-2xl border-white/20 shadow-2xl shadow-black/85'
+              : 'bg-espresso-900/80 backdrop-blur-xl border-white/15 shadow-xl shadow-black/50'
           )}
         >
           {/* Suvaitham Logo & Brand Identity */}
-          <a href="#hero" className="flex items-center gap-2.5 group shrink-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border-2 border-copper-400/60 group-hover:border-copper-300 group-hover:scale-105 transition-all shadow-md shadow-copper-500/20 shrink-0 bg-espresso-950">
+          <a href="#hero" className="flex items-center gap-2.5 sm:gap-3 group shrink-0 pl-1">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border-2 border-copper-400/70 group-hover:border-copper-300 group-hover:scale-105 transition-all shadow-md shadow-copper-500/25 shrink-0 bg-espresso-950">
               <img
                 src={siteConfig.logo}
                 alt="Suvaitham Café & Bakery Logo"
@@ -123,28 +132,28 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking, onOpenOrder }) =>
               />
             </div>
             <div className="flex flex-col">
-              <div className="flex items-center gap-1.5">
-                <span className="font-serif text-lg sm:text-xl font-bold tracking-widest text-white group-hover:text-copper-300 transition-colors">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <span className="font-serif text-base sm:text-lg lg:text-xl font-bold tracking-widest text-white group-hover:text-copper-300 transition-colors">
                   {siteConfig.name}
                 </span>
                 <span className="text-[11px] text-copper-400 font-serif italic hidden xl:inline">
                   ({siteConfig.tamilName})
                 </span>
               </div>
-              <span className="text-[8px] sm:text-[9px] tracking-[0.2em] text-copper-400 uppercase font-sans -mt-0.5 hidden sm:inline">
+              <span className="text-[8px] sm:text-[9px] tracking-[0.2em] text-copper-400 uppercase font-sans -mt-0.5 hidden sm:inline font-medium">
                 {siteConfig.tagline} • A Taste of Tamil Nadu
               </span>
             </div>
           </a>
 
-          {/* Desktop Navigation Links with Smooth Sliding Glass Oval Pill */}
+          {/* Desktop Navigation Links with Ultra-Fast Sliding Glass Oval Pill */}
           <div
             ref={navContainerRef}
-            className="hidden lg:flex items-center gap-1 relative px-1 py-1 rounded-full bg-white/[0.02] border border-white/5"
+            className="hidden lg:flex items-center gap-0.5 xl:gap-1 relative px-1 py-1 rounded-full bg-white/[0.03] border border-white/10"
           >
-            {/* Smooth Sliding Glass Oval Pill Background */}
+            {/* Ultra-Fast Smooth Sliding Glass Oval Pill Background */}
             <div
-              className="absolute top-1 bottom-1 rounded-full bg-gradient-to-r from-copper-500/30 via-amber-500/25 to-copper-500/30 border border-copper-400/60 backdrop-blur-md shadow-[0_0_18px_rgba(226,135,67,0.4)] pointer-events-none transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]"
+              className="absolute top-1 bottom-1 rounded-full bg-gradient-to-r from-copper-500/35 via-amber-500/30 to-copper-500/35 border border-copper-400/70 backdrop-blur-md shadow-[0_0_20px_rgba(226,135,67,0.45)] pointer-events-none transition-all duration-150 ease-out"
               style={{
                 left: `${pillStyle.left}px`,
                 width: `${pillStyle.width}px`,
@@ -161,10 +170,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking, onOpenOrder }) =>
                   ref={el => (linkRefs.current[link.id] = el)}
                   href={link.href}
                   className={cn(
-                    'text-[11px] font-medium tracking-wider uppercase transition-colors duration-300 relative px-3.5 py-1.5 rounded-full flex items-center gap-1.5 z-10 whitespace-nowrap',
+                    'text-[11px] xl:text-xs font-medium tracking-wider uppercase transition-colors duration-150 relative px-3 xl:px-3.5 py-1.5 xl:py-2 rounded-full flex items-center gap-1 z-10 whitespace-nowrap',
                     isActive
-                      ? 'text-white font-semibold'
-                      : 'text-cafe-300/80 hover:text-white hover:bg-white/5'
+                      ? 'text-white font-bold'
+                      : 'text-cafe-300 hover:text-white hover:bg-white/5'
                   )}
                 >
                   {IconComp && (
@@ -177,15 +186,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking, onOpenOrder }) =>
           </div>
 
           {/* Right Action Icons & Primary CTAs */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 pr-1 sm:pr-2">
             {/* Tasting Tray / Cart Button */}
             <button
               onClick={() => setIsCartOpen(true)}
               className={cn(
-                'relative p-2.5 rounded-full border transition-all hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-copper-400 flex items-center gap-1.5',
+                'relative p-2 sm:p-2.5 rounded-full border transition-all hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-copper-400 flex items-center gap-1.5',
                 cartCount > 0
-                  ? 'bg-copper-500/15 border-copper-400/50 text-copper-300 shadow-md shadow-copper-500/20'
-                  : 'bg-white/5 hover:bg-white/10 border-white/10 text-cafe-200 hover:text-white'
+                  ? 'bg-copper-500/20 border-copper-400/60 text-copper-300 shadow-md shadow-copper-500/25'
+                  : 'bg-white/5 hover:bg-white/10 border-white/15 text-cafe-200 hover:text-white'
               )}
               aria-label="Open Tasting Tray"
               title="View your Tasting Tray"
@@ -202,7 +211,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking, onOpenOrder }) =>
             <div className="hidden sm:block">
               <button
                 onClick={handleOrderClick}
-                className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-copper-500 to-amber-500 hover:from-copper-400 hover:to-amber-400 text-espresso-950 font-sans font-bold text-xs shadow-md shadow-copper-500/25 hover:shadow-copper-500/40 hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5"
+                className="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-copper-500 via-amber-500 to-copper-500 hover:from-copper-400 hover:via-amber-400 hover:to-copper-400 text-espresso-950 font-sans font-bold text-xs shadow-md shadow-copper-500/30 hover:shadow-copper-500/45 hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5 tracking-wide whitespace-nowrap"
               >
                 <Zap className="w-3.5 h-3.5 fill-espresso-950" />
                 <span>Order Now</span>
@@ -210,13 +219,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking, onOpenOrder }) =>
             </div>
 
             {/* Reserve Table Secondary CTA */}
-            <div className="hidden md:block">
+            <div className="hidden xl:block">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => onOpenBooking && onOpenBooking()}
-                leftIcon={<Sparkles className="w-3 h-3 text-copper-400" />}
-                className="text-xs py-1 px-3 border-white/15 bg-white/5 hover:bg-white/10"
+                leftIcon={<Sparkles className="w-3.5 h-3.5 text-copper-400" />}
+                className="text-xs py-1.5 px-3 border-white/15 bg-white/5 hover:bg-white/10 font-medium whitespace-nowrap"
               >
                 Book Table
               </Button>
