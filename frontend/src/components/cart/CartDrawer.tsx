@@ -1,14 +1,18 @@
 import React from 'react';
 import { useCart } from '../../context/CartContext';
 import { formatCurrency } from '../../utils/formatters';
-import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, Sparkles } from 'lucide-react';
+import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, Zap, UtensilsCrossed, ShieldCheck } from 'lucide-react';
 import { Button } from '../ui/Button';
 
 export interface CartDrawerProps {
+  onOpenCheckout?: () => void;
   onProceedInquiry?: () => void;
 }
 
-export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedInquiry }) => {
+export const CartDrawer: React.FC<CartDrawerProps> = ({
+  onOpenCheckout,
+  onProceedInquiry,
+}) => {
   const {
     cart,
     isCartOpen,
@@ -23,10 +27,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedInquiry }) => {
 
   if (!isCartOpen) return null;
 
-  const totalAmount = getCartTotal();
   const totalCount = getCartCount();
+  const subtotal = getCartTotal();
+  const taxes = Math.round(subtotal * 0.05); // 5% GST & kitchen charges
+  const grandTotal = subtotal + taxes;
 
-  const handleCheckoutDemo = () => {
+  const handleOrderNow = () => {
+    setIsCartOpen(false);
+    if (onOpenCheckout) {
+      onOpenCheckout();
+    }
+  };
+
+  const handleBookTable = () => {
     setIsCartOpen(false);
     if (onProceedInquiry) {
       onProceedInquiry();
@@ -78,7 +91,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedInquiry }) => {
                 </div>
                 <h4 className="font-serif text-lg text-white mb-1">Your tray is empty</h4>
                 <p className="text-xs text-cafe-400 max-w-xs mb-6 font-light">
-                  Explore our authentic South Indian filter coffees, hot bajjis, and slow-crafted tiffins.
+                  Explore our authentic South Indian filter coffees, hot bajjis, and oven-fresh bakery puffs.
                 </p>
                 <Button
                   variant="gold"
@@ -169,39 +182,54 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedInquiry }) => {
             )}
           </div>
 
-          {/* Footer & Order Summary */}
+          {/* Footer & Instant Order CTAs */}
           {cart.length > 0 && (
-            <div className="p-6 border-t border-white/10 bg-espresso-900/90 space-y-4">
+            <div className="p-6 border-t border-white/10 bg-espresso-900/95 space-y-4">
               <div className="space-y-1.5 text-xs text-cafe-300">
                 <div className="flex justify-between">
                   <span>Estimated Subtotal</span>
-                  <span className="font-mono text-white">{formatCurrency(totalAmount)}</span>
+                  <span className="font-mono text-white">{formatCurrency(subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-cafe-400">
-                  <span>Taxes & Kitchen Charges</span>
-                  <span>Calculated at Table</span>
+                  <span>Taxes & Kitchen Charges (5% GST)</span>
+                  <span className="font-mono text-cafe-300">{formatCurrency(taxes)}</span>
                 </div>
-                <div className="flex justify-between pt-2 border-t border-white/10 text-sm font-medium text-white">
-                  <span>Total Estimated</span>
-                  <span className="font-serif text-lg text-copper-400 font-semibold">
-                    {formatCurrency(totalAmount)}
+                <div className="flex justify-between pt-2 border-t border-white/10 text-sm font-semibold text-white">
+                  <span>Total</span>
+                  <span className="font-serif text-lg text-copper-400 font-bold">
+                    {formatCurrency(grandTotal)}
                   </span>
                 </div>
               </div>
 
-              <Button
-                variant="gold"
-                size="lg"
-                onClick={handleCheckoutDemo}
-                rightIcon={<ArrowRight className="w-4 h-4" />}
-                className="w-full text-sm font-semibold"
+              {/* PRIMARY ACTION: ⚡ Order Now */}
+              <button
+                onClick={handleOrderNow}
+                className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-copper-500 via-amber-500 to-copper-500 hover:from-copper-400 hover:via-amber-400 hover:to-copper-400 text-espresso-950 font-sans font-bold text-sm tracking-wide shadow-xl shadow-copper-500/25 hover:shadow-copper-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-between group"
               >
-                Proceed to Table Booking / Inquiry
-              </Button>
+                <span className="flex items-center gap-2">
+                  <Zap className="w-4 h-4 fill-espresso-950 text-espresso-950 animate-pulse" />
+                  <span>⚡ ORDER NOW</span>
+                </span>
+                <span className="flex items-center gap-1.5 font-mono text-xs opacity-90">
+                  <span>{formatCurrency(grandTotal)}</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </span>
+              </button>
 
-              <p className="text-[11px] text-center text-cafe-400/70 font-light flex items-center justify-center gap-1">
-                <Sparkles className="w-3 h-3 text-copper-400" />
-                Demo order selection & concierge preview.
+              {/* SECONDARY ACTION: 🍽 Book a Table */}
+              <button
+                onClick={handleBookTable}
+                className="w-full py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-cafe-200 hover:text-white border border-white/10 hover:border-white/20 text-xs font-medium transition-all flex items-center justify-center gap-2"
+              >
+                <UtensilsCrossed className="w-3.5 h-3.5 text-copper-400" />
+                <span>🍽 Book a Table / Reservation Inquiry</span>
+              </button>
+
+              {/* Security / QR Badge */}
+              <p className="text-[11px] text-center text-cafe-400/80 font-light flex items-center justify-center gap-1.5 pt-0.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-copper-400" />
+                <span>Secure order confirmation • QR generated</span>
               </p>
             </div>
           )}

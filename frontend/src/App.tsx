@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { CartProvider } from './context/CartContext';
 import { Navbar } from './components/common/Navbar';
 import { HeroSection } from './sections/HeroSection';
-import { RitualSection } from './sections/RitualSection';
 import { AboutSection } from './sections/AboutSection';
 import { FeaturedMenuSection } from './sections/FeaturedMenuSection';
 import { MenuSection } from './sections/MenuSection';
@@ -15,6 +14,8 @@ import { WhatsAppButton } from './components/common/WhatsAppButton';
 import { ScrollToTop } from './components/common/ScrollToTop';
 import { CartDrawer } from './components/cart/CartDrawer';
 import { FloatingCartButton } from './components/cart/FloatingCartButton';
+import { OrderCheckoutModal } from './components/order/OrderCheckoutModal';
+import { OrderVerificationView } from './components/order/OrderVerificationView';
 import { apiService } from './services/api';
 import { MenuItem, ServiceItem, GalleryItem, TestimonialItem } from './types';
 import { Skeleton } from './components/ui/Skeleton';
@@ -26,6 +27,46 @@ export function AppContent() {
   const [gallery, setGallery] = useState<GalleryItem[]>([]);
   const [testimonials, setTestimonials] = useState<TestimonialItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [viewingOrderId, setViewingOrderId] = useState<string | null>(null);
+
+  // Parse URL for QR Order Verification routes e.g. /order/SUV-20260823-XXXXX or ?orderId=SUV-XXXXX
+  useEffect(() => {
+    const parseUrlOrder = () => {
+      const path = window.location.pathname;
+      const searchParams = new URLSearchParams(window.location.search);
+      const queryOrderId = searchParams.get('orderId');
+
+      if (path.startsWith('/order/')) {
+        const idFromPath = path.replace('/order/', '').trim();
+        if (idFromPath) {
+          setViewingOrderId(idFromPath);
+          return;
+        }
+      }
+
+      if (queryOrderId) {
+        setViewingOrderId(queryOrderId);
+        return;
+      }
+
+      const hash = window.location.hash;
+      if (hash.startsWith('#order-')) {
+        const idFromHash = hash.replace('#order-', '').trim();
+        if (idFromHash) {
+          setViewingOrderId(idFromHash);
+          return;
+        }
+      }
+
+      setViewingOrderId(null);
+    };
+
+    parseUrlOrder();
+    window.addEventListener('popstate', parseUrlOrder);
+    return () => window.removeEventListener('popstate', parseUrlOrder);
+  }, []);
 
   useEffect(() => {
     async function loadInitialData() {
@@ -60,10 +101,29 @@ export function AppContent() {
     }
   };
 
+  const handleBackToHome = () => {
+    setViewingOrderId(null);
+    window.history.pushState({}, '', '/');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // If currently verifying an order via QR scan
+  if (viewingOrderId) {
+    return (
+      <OrderVerificationView
+        orderId={viewingOrderId}
+        onBackToHome={handleBackToHome}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-espresso-950 text-cafe-100 flex flex-col relative selection:bg-copper-600 selection:text-white">
-      {/* Top Floating Glass Navigation */}
-      <Navbar onOpenBooking={() => scrollTo('contact')} />
+      {/* Top Floating Glass Navigation with Rearranged Actions */}
+      <Navbar
+        onOpenBooking={() => scrollTo('contact')}
+        onOpenOrder={() => setIsCheckoutOpen(true)}
+      />
 
       {/* Main Experience Flow */}
       <main className="flex-1">
@@ -71,8 +131,6 @@ export function AppContent() {
           onExploreMenu={() => scrollTo('menu')}
           onReserveTable={() => scrollTo('contact')}
         />
-
-        <RitualSection />
 
         <AboutSection />
 
@@ -114,7 +172,18 @@ export function AppContent() {
       <WhatsAppButton />
       <ScrollToTop />
       <FloatingCartButton />
-      <CartDrawer onProceedInquiry={() => scrollTo('contact')} />
+      
+      {/* Tasting Tray Cart Drawer with Instant Order CTAs */}
+      <CartDrawer
+        onOpenCheckout={() => setIsCheckoutOpen(true)}
+        onProceedInquiry={() => scrollTo('contact')}
+      />
+
+      {/* Instant Order Checkout Modal Flow */}
+      <OrderCheckoutModal
+        isOpen={isCheckoutOpen}
+        onClose={() => setIsCheckoutOpen(false)}
+      />
     </div>
   );
 }

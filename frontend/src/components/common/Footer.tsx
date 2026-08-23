@@ -88,7 +88,6 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2.5 text-sm">
               <li><a href="#about" className="hover:text-copper-300 transition-colors">Our Heritage</a></li>
-              <li><a href="#ritual" className="hover:text-copper-300 transition-colors">The Tamil Nadu Ritual</a></li>
               <li><a href="#featured" className="hover:text-copper-300 transition-colors">Our Signatures</a></li>
               <li><a href="#menu" className="hover:text-copper-300 transition-colors">Full Tasting Menu</a></li>
               <li><a href="#services" className="hover:text-copper-300 transition-colors">Services & Catering</a></li>

@@ -8,6 +8,7 @@ import serviceRoutes from './routes/serviceRoutes.js';
 import galleryRoutes from './routes/galleryRoutes.js';
 import testimonialRoutes from './routes/testimonialRoutes.js';
 import contactRoutes from './routes/contactRoutes.js';
+import orderRoutes from './routes/orderRoutes.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
@@ -16,7 +17,7 @@ const app = express();
 // Middleware
 app.use(cors({
   origin: '*', // Allows cross-origin requests from frontend during dev
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
@@ -30,7 +31,7 @@ if (config.nodeEnv === 'development') {
 // Root Info Route
 app.get('/', (req, res) => {
   res.json({
-    message: "Welcome to L'AURA Cafe & Roastery API",
+    message: 'Welcome to Suvaitham Café & Bakery API',
     version: '1.0.0',
     documentation: '/api/health',
     endpoints: [
@@ -40,7 +41,8 @@ app.get('/', (req, res) => {
       '/api/services',
       '/api/gallery',
       '/api/testimonials',
-      '/api/contact'
+      '/api/contact',
+      '/api/orders',
     ]
   });
 });
@@ -52,6 +54,7 @@ app.use('/api/services', serviceRoutes);
 app.use('/api/gallery', galleryRoutes);
 app.use('/api/testimonials', testimonialRoutes);
 app.use('/api/contact', contactRoutes);
+app.use('/api/orders', orderRoutes);
 
 // Error Handling Middleware
 app.use(notFound);

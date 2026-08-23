@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { GalleryItem } from '../../types';
-import { X, ChevronLeft, ChevronRight, Sparkles, MessageCircle, Utensils, Coffee } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, MessageCircle, Utensils, Coffee } from 'lucide-react';
 import { FoodTypeDot } from './Badge';
 import { siteConfig } from '../../data/siteConfig';
 
@@ -18,18 +18,18 @@ export const Lightbox: React.FC<LightboxProps> = ({
   onNavigate,
 }) => {
   const thumbScrollRef = useRef<HTMLDivElement>(null);
-
-  if (currentIndex === null || !items[currentIndex]) return null;
-
-  const currentItem = items[currentIndex];
+  const isOpen = currentIndex !== null && !!items[currentIndex];
+  const currentItem = isOpen ? items[currentIndex] : null;
 
   useEffect(() => {
+    if (!isOpen) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowLeft') {
+      if (e.key === 'ArrowLeft' && currentIndex !== null) {
         onNavigate((currentIndex - 1 + items.length) % items.length);
       }
-      if (e.key === 'ArrowRight') {
+      if (e.key === 'ArrowRight' && currentIndex !== null) {
         onNavigate((currentIndex + 1) % items.length);
       }
     };
@@ -41,9 +41,10 @@ export const Lightbox: React.FC<LightboxProps> = ({
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = 'unset';
     };
-  }, [currentIndex, items.length, onClose, onNavigate]);
+  }, [isOpen, currentIndex, items.length, onClose, onNavigate]);
 
   useEffect(() => {
+    if (!isOpen || currentIndex === null) return;
     // Scroll active thumbnail into view
     if (thumbScrollRef.current) {
       const activeThumb = thumbScrollRef.current.children[currentIndex] as HTMLElement;
@@ -51,7 +52,9 @@ export const Lightbox: React.FC<LightboxProps> = ({
         activeThumb.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
       }
     }
-  }, [currentIndex]);
+  }, [isOpen, currentIndex]);
+
+  if (!isOpen || !currentItem || currentIndex === null) return null;
 
   const handleWhatsAppInquiry = () => {
     const message = `Hello Suvaitham Cafe & Bakery! I am interested in: *${currentItem.title}* (${currentItem.category}). Could you please share more details / availability?`;

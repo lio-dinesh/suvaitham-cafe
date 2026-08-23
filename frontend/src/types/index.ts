@@ -137,3 +137,62 @@ export interface ApiResponse<T> {
   error?: string;
   source?: 'database' | 'in-memory-fallback' | 'mock-client';
 }
+
+export type OrderType = 'DINE-IN' | 'TAKEAWAY';
+
+export type OrderStatus = 
+  | 'PENDING' 
+  | 'CONFIRMED' 
+  | 'PREPARING' 
+  | 'READY' 
+  | 'COMPLETED' 
+  | 'CANCELLED';
+
+export interface OrderItem {
+  menuItemId: string | number;
+  name: string;
+  quantity: number;
+  price: number;
+  subtotal: number;
+  image?: string;
+}
+
+export interface CustomerInfo {
+  name: string;
+  phone: string;
+  email?: string;
+  specialInstructions?: string;
+}
+
+export interface Order {
+  id?: string;
+  orderId: string;
+  customerName: string;
+  phone: string;
+  email?: string;
+  orderType: OrderType;
+  tableNumber?: string;
+  items: OrderItem[];
+  subtotal: number;
+  taxes: number;
+  total: number;
+  specialInstructions?: string;
+  status: OrderStatus;
+  qrVerificationUrl?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CreateOrderPayload {
+  customerName: string;
+  phone: string;
+  email?: string;
+  orderType: OrderType;
+  tableNumber?: string;
+  specialInstructions?: string;
+  items: {
+    menuItemId: string | number;
+    quantity: number;
+  }[];
+}
+

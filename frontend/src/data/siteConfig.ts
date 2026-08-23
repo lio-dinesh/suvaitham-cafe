@@ -7,7 +7,7 @@ export const siteConfig: SiteConfig & {
   coordinates: { lat: number; lng: number };
   openLibreMapUrl: string;
 } = {
-  name: "SUWAITHAM",
+  name: "SUVAITHAM",
   tamilName: "சுவைதம்",
   tagline: "Café & Bakery",
   motto: "Good Food. Great Vibes. A Taste of Tamil Nadu.",
@@ -29,13 +29,13 @@ export const siteConfig: SiteConfig & {
     lng: 80.0528
   },
   
-  phone: "+91 44 2717 8300",
-  email: "vanakkam@suwaitham.com",
+  phone: "+91 82203 56929",
+  email: "vanakkam@suvaitham.com",
   
   whatsapp: {
-    number: "919840998811",
-    display: "+91 98409 98811",
-    defaultMessage: "Vanakkam Suwaitham Cafe (DCE Tambaram)! I would like to reserve a table / order fresh bakery puffs & hot filter coffee."
+    number: "918220356929",
+    display: "+91 82203 56929",
+    defaultMessage: "Vanakkam Suvaitham Cafe! I would like to reserve a table / order fresh bakery puffs & hot filter coffee."
   },
   
   hours: {
